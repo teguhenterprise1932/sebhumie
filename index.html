@@ -38,7 +38,9 @@ input,select{width:100%;padding:11px;border:2px solid var(--bd);border-radius:10
 .pay{background:var(--card);border:2px solid var(--bd);border-radius:14px;padding:12px;margin:10px 0;text-align:center;font-size:14px}
 .pay img{max-width:210px;width:100%;border-radius:8px}.noq{padding:18px;border:2px dashed var(--bd);border-radius:10px;color:var(--mu)}
 .small{font-size:12px;color:var(--mu)}
+.lk{position:fixed;inset:0;background:#111;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:10px;padding:20px;text-align:center}.lk input{max-width:220px;text-align:center;font-size:26px;letter-spacing:10px;background:#fff;color:#000}.lk .btn{max-width:220px}
 </style></head><body>
+<div class="lk" id="lk"><div class="logo"><b>WARONG</b><span>SEBHU</span><em>MIE</em></div><div>Masukkan PIN kasir</div><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" onkeydown="if(event.key=='Enter')cek()"><button class="btn" onclick="cek()">Buka</button><div id="lm" style="color:#ff8080;min-height:20px"></div></div>
 <header><div class="logo"><b>WARONG</b><span>SEBHU</span><em>MIE</em></div><div class="tag">STEAK • SEBLAK • MIE GAKCUAN</div></header>
 <div class="tabs" id="tabs"></div><div class="grid" id="grid"></div>
 <div class="bar"><div><div class="small" style="color:#bbb" id="cnt">0 item</div><b id="tt">Rp 0</b></div><button onclick="openCo()">Bayar / Nota</button></div>
@@ -126,5 +128,12 @@ try{if(!prt||!prt.g.connected){const dev=await navigator.bluetooth.requestDevice
 const d=esc(nota);s.textContent="Mencetak...";for(let i=0;i<d.length;i+=100){const part=d.slice(i,i+100);prt.ch.properties.writeWithoutResponse?await prt.ch.writeValueWithoutResponse(part):await prt.ch.writeValue(part);await new Promise(r=>setTimeout(r,40))}
 s.textContent="Struk terkirim ke printer"}catch(e){prt=null;if(e.name!="NotFoundError")s.textContent="Gagal: "+e.message;else s.textContent=""}}
 function dl(){const d=pdf();try{d.save("Nota-"+nota.no+".pdf")}catch(e){}}
+const PH="6a0f452a937251bb182de5d3432e1097301092ea3fcc393047efeab6bd6042ca";let bad=0,until=0;
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("sbh:"+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function cek(){if(Date.now()<until){$("lm").textContent="Tunggu sebentar, lalu coba lagi";return}
+let ok=false;try{ok=(await sha($("pin").value))===PH}catch(e){$("lm").textContent="Browser tidak mendukung PIN";return}
+if(ok){try{sessionStorage.setItem("ok","1")}catch(e){}$("lk").style.display="none";$("pin").value="";$("lm").textContent=""}
+else{bad++;$("pin").value="";$("lm").textContent="PIN salah";if(bad>=5){until=Date.now()+30000;bad=0;$("lm").textContent="Terlalu banyak salah. Tunggu 30 detik."}}}
+try{if(sessionStorage.getItem("ok")=="1")$("lk").style.display="none"}catch(e){}
 drawTabs();drawGrid();upd();
 </script></body></html>
